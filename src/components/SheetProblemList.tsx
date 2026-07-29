@@ -3,11 +3,14 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import {
+  ArrowRight,
   CheckCircle2,
   Circle,
   ExternalLink,
   Filter,
+  ListFilter,
   Search,
+  Sparkles,
 } from "lucide-react";
 import { useAuth } from "./AuthProvider";
 
@@ -100,84 +103,89 @@ export default function SheetProblemList({
 
   return (
     <>
-      <div className="mt-4 grid gap-4 lg:grid-cols-[1fr_auto] lg:items-end">
-        <div>
-          <div className="flex flex-wrap items-center gap-3 text-sm">
-            <span className="text-muted">{problems.length} Problems</span>
-            <span className="text-muted">•</span>
-            <span className="text-brand font-medium">
+      <div className="clean-panel rounded-lg p-4 sm:p-5">
+        <div className="grid gap-4 lg:grid-cols-[1fr_auto] lg:items-end">
+          <div>
+            <div className="flex flex-wrap items-center gap-3 text-sm">
+              <span className="text-muted">{problems.length} Problems</span>
+              <span className="text-muted">•</span>
+              <span className="font-medium text-brand">
               {solvedCount} / {problems.length} Solved
-            </span>
-            <span className="text-muted">•</span>
-            <span className="text-foreground font-medium">{progressPct}% Complete</span>
+              </span>
+              <span className="text-muted">•</span>
+              <span className="font-medium text-foreground">{progressPct}% Complete</span>
+            </div>
+            <div className="mt-3 h-2 w-full max-w-2xl overflow-hidden rounded-full bg-accent">
+              <div
+                className="h-full rounded-full bg-gradient-to-r from-brand via-yellow-400 to-emerald-400 transition-all duration-700"
+                style={{ width: `${progressPct}%` }}
+              />
+            </div>
           </div>
-          <div className="mt-3 h-2 w-full max-w-xl rounded-full bg-accent overflow-hidden">
-            <div
-              className="h-full bg-brand transition-all duration-500"
-              style={{ width: `${progressPct}%` }}
+
+          <div className="grid grid-cols-3 gap-2 rounded-lg border border-border bg-background/45 p-1">
+            {(["all", "unsolved", "solved"] as const).map((value) => (
+              <button
+                key={value}
+                type="button"
+                onClick={() => setStatus(value)}
+                className={`focusable min-h-9 rounded-md border px-3 py-2 text-xs font-medium capitalize transition-all ${
+                  status === value
+                    ? "border-brand/30 bg-brand/10 text-brand"
+                    : "border-transparent text-muted hover:bg-accent hover:text-foreground"
+                }`}
+              >
+                {value}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="mt-5 grid gap-3 lg:grid-cols-[1fr_auto_auto]">
+          <label className="relative">
+            <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
+            <input
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder="Search problems or topics"
+              className="focusable h-11 w-full rounded-lg border border-border bg-card pl-9 pr-3 text-sm outline-none placeholder:text-muted"
             />
-          </div>
-        </div>
+          </label>
 
-        <div className="flex flex-wrap gap-2">
-          {(["all", "unsolved", "solved"] as const).map((value) => (
-            <button
-              key={value}
-              type="button"
-              onClick={() => setStatus(value)}
-              className={`px-3 py-2 rounded-lg border text-xs font-medium capitalize transition-colors ${
-                status === value
-                  ? "border-brand/40 bg-brand/10 text-brand"
-                  : "border-border text-muted hover:text-foreground hover:bg-accent"
-              }`}
+          <label className="relative">
+            <Filter size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
+            <select
+              value={difficulty}
+              onChange={(event) => setDifficulty(event.target.value as DifficultyFilter)}
+              className="focusable h-11 w-full rounded-lg border border-border bg-card pl-9 pr-3 text-sm outline-none lg:w-44"
             >
-              {value}
-            </button>
-          ))}
-        </div>
-      </div>
+              <option value="all">All Difficulty</option>
+              <option value="Easy">Easy</option>
+              <option value="Medium">Medium</option>
+              <option value="Hard">Hard</option>
+            </select>
+          </label>
 
-      <div className="mt-8 grid gap-3 lg:grid-cols-[1fr_auto_auto]">
-        <label className="relative">
-          <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
-          <input
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            placeholder="Search problems or topics"
-            className="w-full h-10 rounded-lg border border-border bg-card pl-9 pr-3 text-sm outline-none transition-colors placeholder:text-muted focus:border-brand/50"
-          />
-        </label>
-
-        <label className="relative">
-          <Filter size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
+          <label className="relative">
+          <ListFilter size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
           <select
-            value={difficulty}
-            onChange={(event) => setDifficulty(event.target.value as DifficultyFilter)}
-            className="h-10 w-full lg:w-40 rounded-lg border border-border bg-card pl-9 pr-3 text-sm outline-none focus:border-brand/50"
+            value={topic}
+            onChange={(event) => setTopic(event.target.value)}
+            className="focusable h-11 w-full rounded-lg border border-border bg-card pl-9 pr-3 text-sm outline-none lg:w-52"
           >
-            <option value="all">All Difficulty</option>
-            <option value="Easy">Easy</option>
-            <option value="Medium">Medium</option>
-            <option value="Hard">Hard</option>
+            <option value="all">All Topics</option>
+            {topics.map((item) => (
+              <option key={item} value={item}>
+                {item}
+              </option>
+            ))}
           </select>
         </label>
-
-        <select
-          value={topic}
-          onChange={(event) => setTopic(event.target.value)}
-          className="h-10 w-full lg:w-48 rounded-lg border border-border bg-card px-3 text-sm outline-none focus:border-brand/50"
-        >
-          <option value="all">All Topics</option>
-          {topics.map((item) => (
-            <option key={item} value={item}>
-              {item}
-            </option>
-          ))}
-        </select>
+      </div>
       </div>
 
-      <div className="hidden md:block rounded-xl border border-border overflow-hidden mt-4">
-        <div className="grid grid-cols-[auto_1fr_auto_auto] gap-4 px-4 py-3 bg-accent text-xs font-medium text-muted uppercase tracking-wider border-b border-border">
+      <div className="mt-4 hidden overflow-hidden rounded-lg border border-border bg-card md:block">
+        <div className="grid grid-cols-[auto_1fr_auto_auto] gap-4 border-b border-border bg-accent/70 px-4 py-3 text-xs font-medium uppercase tracking-wider text-muted">
           <span>Status</span>
           <span>Problem</span>
           <span>Topic</span>
@@ -187,7 +195,7 @@ export default function SheetProblemList({
         {filteredProblems.map((problem, index) => (
           <div
             key={problem.slug}
-            className="grid grid-cols-[auto_1fr_auto_auto] gap-4 items-center px-4 py-3.5 border-b border-border last:border-b-0 hover:bg-accent/50 transition-colors group"
+            className="group grid grid-cols-[auto_1fr_auto_auto] items-center gap-4 border-b border-border px-4 py-3.5 transition-all last:border-b-0 hover:bg-accent/50"
           >
             <button
               type="button"
@@ -212,9 +220,10 @@ export default function SheetProblemList({
               <span className="text-sm text-muted mr-3">{index + 1}.</span>
               <Link
                 href={`/problem/${problem.slug}`}
-                className="text-sm font-medium text-foreground hover:text-brand transition-colors"
+                className="inline-flex items-center gap-2 text-sm font-medium text-foreground transition-colors hover:text-brand"
               >
                 {problem.title}
+                <ArrowRight size={13} className="opacity-0 transition-all group-hover:translate-x-1 group-hover:opacity-100" />
               </Link>
             </div>
             <span className="text-xs text-muted">
@@ -229,11 +238,11 @@ export default function SheetProblemList({
         ))}
       </div>
 
-      <div className="md:hidden mt-4 space-y-3">
+      <div className="mt-4 space-y-3 md:hidden">
         {filteredProblems.map((problem, index) => (
           <div
             key={problem.slug}
-            className="rounded-xl border border-border bg-card p-4"
+            className="hover-lift rounded-lg border border-border bg-card p-4"
           >
             <div className="flex items-start gap-3">
               <button
@@ -258,9 +267,10 @@ export default function SheetProblemList({
                 </div>
                 <Link
                   href={`/problem/${problem.slug}`}
-                  className="block text-sm font-semibold text-foreground hover:text-brand transition-colors"
+                  className="flex items-center justify-between gap-3 text-sm font-semibold text-foreground transition-colors hover:text-brand"
                 >
                   {problem.title}
+                  <ArrowRight size={15} className="shrink-0 text-muted" />
                 </Link>
                 <p className="mt-1 text-xs text-muted">{problem.topic}</p>
               </div>
@@ -270,7 +280,8 @@ export default function SheetProblemList({
       </div>
 
       {filteredProblems.length === 0 && (
-        <div className="mt-4 rounded-xl border border-border bg-card p-8 text-center">
+        <div className="clean-panel mt-4 rounded-lg p-8 text-center">
+          <Sparkles size={32} className="mx-auto mb-3 text-muted" />
           <h3 className="text-base font-semibold text-foreground mb-2">No problems found</h3>
           <p className="text-sm text-muted">
             Try changing the search text, difficulty, topic, or solved filter.
@@ -279,13 +290,13 @@ export default function SheetProblemList({
       )}
 
       {!user && (
-        <div className="mt-6 p-4 rounded-xl border border-border bg-card text-center">
+        <div className="clean-panel mt-6 rounded-lg p-5 text-center">
           <p className="text-sm text-muted mb-3">
             Sign in to track your progress and mark problems as solved
           </p>
           <Link
             href="/login"
-            className="inline-flex items-center gap-2 px-6 py-2 rounded-lg bg-brand hover:bg-brand-hover text-white text-sm font-medium transition-colors"
+            className="hover-lift focusable inline-flex items-center gap-2 rounded-lg border border-brand bg-brand px-6 py-2 text-sm font-medium text-white transition-colors hover:bg-brand-hover"
           >
             Login to Track Progress
             <ExternalLink size={14} />
