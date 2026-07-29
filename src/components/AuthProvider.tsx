@@ -29,48 +29,42 @@ const AuthContext = createContext<AuthContextType>({
   logout: async () => {},
 });
 
+async function fetchMe(): Promise<User | null> {
+  try {
+    const res = await fetch("/api/auth/me");
+    const data = await res.json();
+    return data.user ?? null;
+  } catch {
+    return null;
+  }
+}
+
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
 
-  const refresh = useCallback(async () => {
-    try {
-      const res = await fetch("/api/auth/me");
-      const data = await res.json();
-      setUser(data.user);
-    } catch {
-      setUser(null);
-    } finally {
+  useEffect(() => {
+    let active = true;
+    fetchMe().then((u) => {
+      if (!active) return;
+      setUser(u);
       setLoading(false);
-    }
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const refresh = useCallback(async () => {
+    setLoading(true);
+    const u = await fetchMe();
+    setUser(u);
+    setLoading(false);
   }, []);
 
   const logout = useCallback(async () => {
     await fetch("/api/auth/logout", { method: "POST" });
     setUser(null);
-  }, []);
-
-  useEffect(() => {
-    let active = true;
-
-    fetch("/api/auth/me")
-      .then((res) => res.json())
-      .then((data) => {
-        if (!active) return;
-        setUser(data.user);
-      })
-      .catch(() => {
-        if (!active) return;
-        setUser(null);
-      })
-      .finally(() => {
-        if (!active) return;
-        setLoading(false);
-      });
-
-    return () => {
-      active = false;
-    };
   }, []);
 
   return (

@@ -1,7 +1,15 @@
+"use client";
+
 import Link from "next/link";
 import { LogIn } from "lucide-react";
+import { useAuth } from "./AuthProvider";
 
 export default function LoginBanner() {
+  const { user, loading } = useAuth();
+
+  // Don't render if logged in or still loading
+  if (loading || user) return null;
+
   return (
     <div className="lg:hidden mb-6 p-4 rounded-xl border border-border bg-card">
       <div className="flex items-center gap-3">
@@ -14,7 +22,7 @@ export default function LoginBanner() {
             <Link href="/login" className="text-brand hover:underline font-medium">
               Login or Sign Up
             </Link>{" "}
-            here
+            to track progress
           </p>
         </div>
         <Link
