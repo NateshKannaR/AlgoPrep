@@ -417,20 +417,20 @@ export default function ProblemPageClient({ problem }: ProblemPageProps) {
 
   return (
     <AppLayout>
-      <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
+      <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <Link
           href={`/sheet/${problem.sheetSlug}`}
-          className="inline-flex items-center gap-2 text-sm text-muted hover:text-brand transition-colors"
+          className="inline-flex w-fit items-center gap-2 rounded-lg border border-transparent px-1 py-1 text-sm text-muted transition-colors hover:text-brand focusable"
         >
           <ArrowLeft size={16} />
           Back to Sheet
         </Link>
 
-        <div className="flex items-center gap-2">
+        <div className="grid grid-cols-2 gap-2 sm:flex sm:items-center">
           <button
             type="button"
             onClick={() => setBookmarked((value) => !value)}
-            className={`inline-flex items-center gap-2 px-3 py-2 rounded-lg border text-sm font-medium transition-colors ${
+            className={`hover-lift inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border px-3 py-2 text-sm font-medium focusable ${
               bookmarked
                 ? "border-brand/40 bg-brand/10 text-brand"
                 : "border-border text-muted hover:text-foreground hover:bg-accent"
@@ -445,7 +445,7 @@ export default function ProblemPageClient({ problem }: ProblemPageProps) {
               type="button"
               onClick={toggleSolved}
               disabled={toggling}
-              className={`inline-flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
+              className={`hover-lift col-span-2 inline-flex min-h-10 items-center justify-center gap-2 rounded-lg px-3 py-2 text-sm font-medium focusable sm:col-span-1 ${
                 solved
                   ? "bg-brand/10 text-brand border border-brand/30"
                   : "border border-border text-muted hover:border-brand/30 hover:text-brand"
@@ -458,21 +458,21 @@ export default function ProblemPageClient({ problem }: ProblemPageProps) {
         </div>
       </div>
 
-      <div className="grid gap-5 xl:grid-cols-[minmax(0,0.92fr)_minmax(420px,1.08fr)]">
-        <section className="min-w-0">
+      <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,0.9fr)_minmax(440px,1.1fr)] 2xl:grid-cols-[minmax(0,0.86fr)_minmax(520px,1.14fr)]">
+        <section className="min-w-0 soft-enter">
           <div className="mb-5">
-            <div className="flex flex-wrap items-center gap-3 mb-2">
-              <h1 className="text-2xl sm:text-3xl font-bold text-foreground">
+            <div className="mb-2 flex flex-wrap items-center gap-3">
+              <h1 className="text-balance text-2xl font-bold text-foreground sm:text-3xl">
                 {problem.title}
               </h1>
-              <span className={`text-xs px-2 py-1 rounded-md font-medium ${difficultyClass[problem.difficulty]}`}>
+              <span className={`rounded-md px-2 py-1 text-xs font-medium ${difficultyClass[problem.difficulty]}`}>
                 {problem.difficulty}
               </span>
             </div>
             <p className="text-sm text-muted">{problem.topic}</p>
           </div>
 
-          <div className="flex gap-2 mb-4 border-b border-border overflow-x-auto">
+          <div className="scroll-fade mb-4 flex gap-1 overflow-x-auto rounded-lg border border-border bg-card/70 p-1">
             {(
               [
                 { id: "problem", label: "Problem", icon: BookOpen },
@@ -484,10 +484,10 @@ export default function ProblemPageClient({ problem }: ProblemPageProps) {
                 key={id}
                 type="button"
                 onClick={() => setActiveTab(id)}
-                className={`flex shrink-0 items-center gap-2 px-4 py-2.5 text-sm font-medium border-b-2 transition-colors -mb-px ${
+                className={`flex min-h-10 shrink-0 items-center gap-2 rounded-md px-3.5 py-2 text-sm font-medium transition-all focusable ${
                   activeTab === id
-                    ? "border-brand text-brand"
-                    : "border-transparent text-muted hover:text-foreground"
+                    ? "border border-brand/20 bg-brand/10 text-brand shadow-sm"
+                    : "border border-transparent text-muted hover:bg-accent hover:text-foreground"
                 }`}
               >
                 <Icon size={16} />
@@ -496,9 +496,9 @@ export default function ProblemPageClient({ problem }: ProblemPageProps) {
             ))}
           </div>
 
-          <div className="rounded-xl border border-border bg-card p-5 sm:p-6">
+          <div className="clean-panel rounded-lg p-4 sm:p-6">
             {activeTab === "problem" && (
-              <div className="space-y-6">
+              <div className="space-y-6 soft-enter">
                 <div>
                   <h2 className="text-lg font-semibold mb-3">Problem Statement</h2>
                   {renderMarkdown(problem.statement)}
@@ -508,7 +508,7 @@ export default function ProblemPageClient({ problem }: ProblemPageProps) {
                   <div>
                     <h3 className="text-base font-semibold mb-3">Examples</h3>
                     {problem.examples.map((ex, i) => (
-                      <div key={i} className="mb-4 p-4 rounded-lg bg-accent/50 border border-border">
+                      <div key={i} className="hover-lift mb-4 rounded-lg border border-border bg-accent/50 p-4">
                         <p className="text-sm font-mono mb-1 break-words">
                           <span className="text-brand">Input:</span> {ex.input}
                         </p>
@@ -548,7 +548,7 @@ export default function ProblemPageClient({ problem }: ProblemPageProps) {
             {activeTab === "solution" && (
               <div>
                 <h2 className="text-lg font-semibold mb-3">Reference Solution</h2>
-                <pre className="p-4 rounded-lg bg-accent/50 border border-border overflow-x-auto text-sm font-mono text-foreground leading-relaxed">
+                <pre className="scroll-fade rounded-lg border border-border bg-accent/50 p-4 overflow-x-auto text-sm font-mono text-foreground leading-relaxed">
                   <code>{solutionCode}</code>
                 </pre>
                 {renderMarkdown(problem.solution.replace(/```[\s\S]*?```/g, ""))}
@@ -557,7 +557,7 @@ export default function ProblemPageClient({ problem }: ProblemPageProps) {
           </div>
 
           {problem.videoUrl && (
-            <div className="mt-5 rounded-xl overflow-hidden border border-border aspect-video bg-black">
+            <div className="mt-5 hidden overflow-hidden rounded-lg border border-border aspect-video bg-black xl:block">
               <iframe
                 src={problem.videoUrl}
                 title={`${problem.title} video solution`}
@@ -569,9 +569,9 @@ export default function ProblemPageClient({ problem }: ProblemPageProps) {
           )}
         </section>
 
-        <section className="min-w-0 rounded-xl border border-border bg-card overflow-hidden xl:sticky xl:top-20 xl:self-start">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border bg-accent/40 px-4 py-3">
-            <div className="flex gap-1">
+        <section className="clean-panel min-w-0 overflow-hidden rounded-lg soft-enter xl:sticky xl:top-20 xl:self-start">
+          <div className="flex flex-col gap-3 border-b border-border bg-accent/40 px-3 py-3 sm:px-4 lg:flex-row lg:items-center lg:justify-between">
+            <div className="grid grid-cols-4 gap-1 rounded-lg bg-background/30 p-1 lg:flex lg:overflow-x-auto">
               {(
                 [
                   { id: "code", label: "Code", icon: Code2 },
@@ -584,10 +584,10 @@ export default function ProblemPageClient({ problem }: ProblemPageProps) {
                   key={id}
                   type="button"
                   onClick={() => setWorkspaceTab(id)}
-                  className={`inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
+                  className={`inline-flex min-h-9 min-w-0 shrink-0 items-center justify-center gap-1.5 rounded-md px-2 py-2 text-xs font-medium transition-all focusable sm:text-sm lg:gap-2 lg:px-3 ${
                     workspaceTab === id
-                      ? "bg-brand/10 text-brand"
-                      : "text-muted hover:bg-card hover:text-foreground"
+                      ? "border border-brand/20 bg-brand/10 text-brand"
+                      : "border border-transparent text-muted hover:bg-card hover:text-foreground"
                   }`}
                 >
                   <Icon size={16} />
@@ -605,7 +605,7 @@ export default function ProblemPageClient({ problem }: ProblemPageProps) {
                 setJudgeError("");
                 setJudgeMode(null);
               }}
-              className="h-9 rounded-lg border border-border bg-card px-3 text-sm outline-none focus:border-brand/50"
+              className="h-10 w-full rounded-lg border border-border bg-card px-3 text-sm outline-none focusable lg:w-40"
             >
               {languages.map((item) => (
                 <option key={item.id} value={item.id}>
@@ -616,21 +616,23 @@ export default function ProblemPageClient({ problem }: ProblemPageProps) {
           </div>
 
           {workspaceTab === "code" && (
-            <div>
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-4 py-3">
-                <div className="flex items-center gap-2 text-xs text-muted">
+            <div className="soft-enter">
+              <div className="flex flex-col gap-3 border-b border-border px-3 py-3 sm:px-4 md:flex-row md:items-center md:justify-between">
+                <div className="flex min-w-0 items-center gap-2 text-xs text-muted">
                   <FileText size={14} />
-                  main.{language === "cpp" ? "cpp" : language === "csharp" ? "cs" : language === "javascript" ? "js" : language === "typescript" ? "ts" : language}
+                  <span className="truncate">
+                    main.{language === "cpp" ? "cpp" : language === "csharp" ? "cs" : language === "javascript" ? "js" : language === "typescript" ? "ts" : language}
+                  </span>
                   <span className="hidden sm:inline text-muted/70">•</span>
                   <span className="hidden sm:inline text-muted/70">
                     {usesFunctionMode(language) ? `Expected function: ${functionName}` : "stdin: JSON args"}
                   </span>
                 </div>
-                <div className="flex gap-2">
+                <div className="grid grid-cols-3 gap-2 sm:flex sm:justify-end">
                   <button
                     type="button"
                     onClick={resetCode}
-                    className="inline-flex items-center gap-2 rounded-lg border border-border px-3 py-2 text-xs text-muted hover:bg-accent hover:text-foreground transition-colors"
+                    className="hover-lift inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-border px-3 py-2 text-xs text-muted transition-colors hover:bg-accent hover:text-foreground focusable"
                   >
                     <RotateCcw size={14} />
                     Reset
@@ -639,7 +641,7 @@ export default function ProblemPageClient({ problem }: ProblemPageProps) {
                     type="button"
                     onClick={runSamples}
                     disabled={runState === "running"}
-                    className="inline-flex items-center gap-2 rounded-lg bg-brand px-3 py-2 text-xs font-medium text-white hover:bg-brand-hover transition-colors"
+                    className="hover-lift inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-brand bg-brand px-3 py-2 text-xs font-medium text-white transition-colors hover:bg-brand-hover disabled:opacity-60 focusable"
                   >
                     {runState === "running" ? <Loader2 size={14} className="animate-spin" /> : <Play size={14} />}
                     Run
@@ -648,7 +650,7 @@ export default function ProblemPageClient({ problem }: ProblemPageProps) {
                     type="button"
                     onClick={submitSolution}
                     disabled={runState === "running"}
-                    className="inline-flex items-center gap-2 rounded-lg border border-brand/40 bg-brand/10 px-3 py-2 text-xs font-medium text-brand hover:bg-brand/15 transition-colors disabled:opacity-60"
+                    className="hover-lift inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-brand/40 bg-brand/10 px-3 py-2 text-xs font-medium text-brand transition-colors hover:bg-brand/15 disabled:opacity-60 focusable"
                   >
                     <Send size={14} />
                     Submit
@@ -659,15 +661,15 @@ export default function ProblemPageClient({ problem }: ProblemPageProps) {
                 value={code}
                 onChange={(event) => updateCode(event.target.value)}
                 spellCheck={false}
-                className="min-h-[520px] w-full resize-y bg-[#101010] p-4 font-mono text-sm leading-6 text-foreground outline-none placeholder:text-muted"
+                className="min-h-[360px] w-full resize-y bg-[#101010] p-3 font-mono text-[13px] leading-6 text-foreground outline-none placeholder:text-muted sm:min-h-[480px] sm:p-4 sm:text-sm xl:min-h-[560px]"
               />
             </div>
           )}
 
           {workspaceTab === "tests" && (
-            <div className="p-4 space-y-4">
+            <div className="space-y-4 p-3 sm:p-4 soft-enter">
               <div className="grid gap-3 sm:grid-cols-3">
-                <div className="rounded-lg border border-border bg-accent/50 p-4">
+                <div className="hover-lift rounded-lg border border-border bg-accent/50 p-4">
                   <p className="text-xs text-muted">Status</p>
                   <p className={`mt-1 text-sm font-semibold ${
                     runState === "passed"
@@ -685,18 +687,18 @@ export default function ProblemPageClient({ problem }: ProblemPageProps) {
                     {runState === "error" && "Judge Error"}
                   </p>
                 </div>
-                <div className="rounded-lg border border-border bg-accent/50 p-4">
+                <div className="hover-lift rounded-lg border border-border bg-accent/50 p-4">
                   <p className="text-xs text-muted">Passed</p>
                   <p className="mt-1 text-sm font-semibold text-green-400">{passedCount}</p>
                 </div>
-                <div className="rounded-lg border border-border bg-accent/50 p-4">
+                <div className="hover-lift rounded-lg border border-border bg-accent/50 p-4">
                   <p className="text-xs text-muted">Failed</p>
                   <p className="mt-1 text-sm font-semibold text-red-400">{failedCount}</p>
                 </div>
               </div>
 
               {(judgeMode || judgeError) && (
-                <div className={`rounded-lg border p-4 text-sm ${
+                <div className={`rounded-lg border p-4 text-sm leading-6 ${
                   judgeError
                     ? "border-red-500/30 bg-red-500/10 text-red-200"
                     : "border-brand/30 bg-brand/10 text-brand"
@@ -709,8 +711,8 @@ export default function ProblemPageClient({ problem }: ProblemPageProps) {
               )}
 
               {displayedResults.map((result) => (
-                <div key={result.id} className="rounded-lg border border-border p-4">
-                  <div className="mb-3 flex items-center justify-between">
+                <div key={result.id} className="hover-lift rounded-lg border border-border bg-card/70 p-4">
+                  <div className="mb-3 flex items-center justify-between gap-3">
                     <h4 className="text-sm font-semibold">{result.label}</h4>
                     <span className={`inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs ${
                       result.status === "passed"
@@ -751,15 +753,15 @@ export default function ProblemPageClient({ problem }: ProblemPageProps) {
           )}
 
           {workspaceTab === "debug" && (
-            <div className="p-4 space-y-4">
+            <div className="space-y-4 p-3 sm:p-4 soft-enter">
               <div className="rounded-lg border border-border bg-accent/50 p-4">
-                <div className="mb-3 flex items-center justify-between gap-3">
+                <div className="mb-3 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                   <h3 className="text-sm font-semibold text-foreground">Custom Test</h3>
                   <button
                     type="button"
                     onClick={runCustomCase}
                     disabled={runState === "running"}
-                    className="inline-flex items-center gap-2 rounded-lg bg-brand px-3 py-2 text-xs font-medium text-white hover:bg-brand-hover transition-colors disabled:opacity-60"
+                    className="hover-lift inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-lg border border-brand bg-brand px-3 py-2 text-xs font-medium text-white transition-colors hover:bg-brand-hover disabled:opacity-60 focusable sm:w-auto"
                   >
                     {runState === "running" ? <Loader2 size={14} className="animate-spin" /> : <Bug size={14} />}
                     Debug
@@ -770,7 +772,7 @@ export default function ProblemPageClient({ problem }: ProblemPageProps) {
                   <textarea
                     value={customInput}
                     onChange={(event) => setCustomInput(event.target.value)}
-                    className="min-h-20 w-full resize-y rounded-lg border border-border bg-card p-3 font-mono text-xs text-foreground outline-none focus:border-brand/50"
+                    className="min-h-24 w-full resize-y rounded-lg border border-border bg-card p-3 font-mono text-xs text-foreground outline-none focusable"
                   />
                 </label>
                 <label className="block">
@@ -778,7 +780,7 @@ export default function ProblemPageClient({ problem }: ProblemPageProps) {
                   <input
                     value={customExpected}
                     onChange={(event) => setCustomExpected(event.target.value)}
-                    className="h-10 w-full rounded-lg border border-border bg-card px-3 font-mono text-xs text-foreground outline-none focus:border-brand/50"
+                    className="h-10 w-full rounded-lg border border-border bg-card px-3 font-mono text-xs text-foreground outline-none focusable"
                   />
                 </label>
               </div>
@@ -816,8 +818,8 @@ export default function ProblemPageClient({ problem }: ProblemPageProps) {
           )}
 
           {workspaceTab === "notes" && (
-            <div className="p-4">
-              <div className="mb-3 flex items-center justify-between gap-3">
+            <div className="p-3 sm:p-4 soft-enter">
+              <div className="mb-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                 <p className="text-sm text-muted">Private notes for this problem are saved in this browser.</p>
                 <span className="inline-flex items-center gap-1 text-xs text-brand">
                   <Save size={14} />
@@ -828,12 +830,24 @@ export default function ProblemPageClient({ problem }: ProblemPageProps) {
                 value={notes}
                 onChange={(event) => setNotes(event.target.value)}
                 placeholder="Write observations, edge cases, patterns, or a revision plan..."
-                className="min-h-[420px] w-full resize-y rounded-lg border border-border bg-accent/50 p-4 text-sm leading-6 text-foreground outline-none placeholder:text-muted focus:border-brand/50"
+                className="min-h-[320px] w-full resize-y rounded-lg border border-border bg-accent/50 p-4 text-sm leading-6 text-foreground outline-none placeholder:text-muted focusable sm:min-h-[420px]"
               />
             </div>
           )}
         </section>
       </div>
+
+      {problem.videoUrl && (
+        <div className="mt-5 overflow-hidden rounded-lg border border-border aspect-video bg-black xl:hidden">
+          <iframe
+            src={problem.videoUrl}
+            title={`${problem.title} video solution`}
+            className="h-full w-full"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+            allowFullScreen
+          />
+        </div>
+      )}
 
       {problem.leetcodeUrl && (
         <div className="mt-6 text-center">

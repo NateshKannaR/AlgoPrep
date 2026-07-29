@@ -7,7 +7,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
       <Navbar />
       <Sidebar />
       <main className="lg:pl-56 pt-14">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 lg:py-8">
+        <div className="mx-auto w-full max-w-[1500px] px-3 py-4 sm:px-5 sm:py-6 lg:px-8 lg:py-8">
           {children}
         </div>
       </main>

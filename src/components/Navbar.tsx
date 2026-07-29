@@ -10,6 +10,7 @@ import {
   X,
   LogOut,
   User,
+  BarChart3,
 } from "lucide-react";
 import { useState } from "react";
 import { useAuth } from "./AuthProvider";
@@ -24,6 +25,7 @@ export default function Navbar() {
     { href: "/home", label: "Home", icon: Home },
     { href: "/plus", label: "Plus", icon: Sparkles },
   ];
+  const mobileNavItems = [...navItems, { href: "/progress", label: "Progress", icon: BarChart3 }];
 
   async function handleLogout() {
     await logout();
@@ -36,14 +38,16 @@ export default function Navbar() {
         <div className="flex items-center gap-4">
           <button
             type="button"
-            className="lg:hidden p-2 rounded-md hover:bg-accent"
+            className="focusable lg:hidden rounded-lg border border-transparent p-2 transition-colors hover:bg-accent"
             onClick={() => setMobileOpen(!mobileOpen)}
+            aria-label="Toggle navigation"
+            aria-expanded={mobileOpen}
           >
             {mobileOpen ? <X size={20} /> : <Menu size={20} />}
           </button>
 
-          <Link href="/home" className="flex items-center gap-2">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand text-white font-bold text-sm">
+          <Link href="/home" className="focusable flex items-center gap-2 rounded-lg border border-transparent">
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand text-sm font-bold text-white shadow-lg shadow-brand/15">
               TUF
             </div>
             <span className="hidden sm:block font-semibold text-foreground">
@@ -59,10 +63,10 @@ export default function Navbar() {
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-sm transition-colors ${
+                  className={`focusable flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-sm transition-colors ${
                     active
-                      ? "text-brand bg-brand/10"
-                      : "text-muted hover:text-foreground hover:bg-accent"
+                      ? "border-brand/20 bg-brand/10 text-brand"
+                      : "border-transparent text-muted hover:bg-accent hover:text-foreground"
                   }`}
                 >
                   <Icon size={16} />
@@ -76,7 +80,7 @@ export default function Navbar() {
         <div className="flex items-center gap-3">
           <Link
             href="/progress"
-            className="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-accent text-sm hover:border-brand/30 border border-transparent transition-colors"
+            className="focusable hidden items-center gap-1.5 rounded-lg border border-transparent bg-accent px-2.5 py-1 text-sm transition-colors hover:border-brand/30 sm:flex"
           >
             <Code2 size={14} className="text-brand" />
             <span className="text-muted">dsa</span>
@@ -94,7 +98,7 @@ export default function Navbar() {
               <button
                 type="button"
                 onClick={handleLogout}
-                className="p-2 rounded-md hover:bg-accent text-muted hover:text-foreground transition-colors"
+                className="focusable rounded-lg border border-transparent p-2 text-muted transition-colors hover:bg-accent hover:text-foreground"
                 title="Logout"
               >
                 <LogOut size={18} />
@@ -103,7 +107,7 @@ export default function Navbar() {
           ) : (
             <Link
               href="/login"
-              className="px-4 py-1.5 rounded-md bg-brand hover:bg-brand-hover text-white text-sm font-medium transition-colors"
+              className="hover-lift focusable rounded-lg border border-brand bg-brand px-4 py-1.5 text-sm font-medium text-white transition-colors hover:bg-brand-hover"
             >
               Login
             </Link>
@@ -112,15 +116,20 @@ export default function Navbar() {
       </div>
 
       {mobileOpen && (
-        <div className="lg:hidden border-t border-border bg-background px-4 py-3">
-          {navItems.map((item) => {
+        <div className="soft-enter border-t border-border bg-background/95 px-3 py-3 shadow-2xl shadow-black/30 backdrop-blur lg:hidden">
+          {mobileNavItems.map((item) => {
             const Icon = item.icon;
+            const active = pathname === item.href;
             return (
               <Link
                 key={item.href}
                 href={item.href}
                 onClick={() => setMobileOpen(false)}
-                className="flex items-center gap-2 px-3 py-2 rounded-md text-sm hover:bg-accent"
+                className={`focusable mb-1 flex min-h-11 items-center gap-2 rounded-lg border px-3 py-2 text-sm transition-colors ${
+                  active
+                    ? "border-brand/20 bg-brand/10 text-brand"
+                    : "border-transparent text-muted hover:bg-accent hover:text-foreground"
+                }`}
               >
                 <Icon size={16} />
                 {item.label}
