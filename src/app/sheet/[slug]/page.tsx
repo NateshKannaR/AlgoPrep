@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import AppLayout from "@/components/AppLayout";
+import DataUnavailable from "@/components/DataUnavailable";
 import SheetProblemList from "@/components/SheetProblemList";
 import { getSheetWithProblems } from "@/lib/db";
 import { ArrowLeft } from "lucide-react";
@@ -11,7 +12,14 @@ export default async function SheetPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const data = await getSheetWithProblems(slug);
+  let data: Awaited<ReturnType<typeof getSheetWithProblems>>;
+
+  try {
+    data = await getSheetWithProblems(slug);
+  } catch (error) {
+    console.error("Sheet page data error:", error);
+    return <DataUnavailable title="Sheet is temporarily unavailable" />;
+  }
 
   if (!data) {
     notFound();

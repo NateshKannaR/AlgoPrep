@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { getProblemBySlug } from "@/lib/db";
+import DataUnavailable from "@/components/DataUnavailable";
 import ProblemPageClient from "@/components/ProblemPageClient";
 
 export default async function ProblemPage({
@@ -8,7 +9,14 @@ export default async function ProblemPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const problem = await getProblemBySlug(slug);
+  let problem: Awaited<ReturnType<typeof getProblemBySlug>>;
+
+  try {
+    problem = await getProblemBySlug(slug);
+  } catch (error) {
+    console.error("Problem page data error:", error);
+    return <DataUnavailable title="Problem is temporarily unavailable" />;
+  }
 
   if (!problem) {
     notFound();
