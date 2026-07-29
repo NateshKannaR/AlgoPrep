@@ -2,7 +2,7 @@ import jwt from "jsonwebtoken";
 import { cookies } from "next/headers";
 import { NextRequest } from "next/server";
 
-const COOKIE_NAME = "tuf_token";
+const COOKIE_NAME = "algoprep_token";
 
 export interface TokenPayload {
   userId: string;

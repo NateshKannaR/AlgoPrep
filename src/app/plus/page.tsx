@@ -17,7 +17,7 @@ export default function PlusPage() {
       <div className="max-w-3xl mx-auto text-center py-8">
         <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-brand/10 text-brand text-sm font-medium mb-6">
           <Sparkles size={16} />
-          takeUforward Plus
+          AlgoPrep Plus
         </div>
 
         <h1 className="text-3xl sm:text-4xl font-bold text-foreground mb-4">

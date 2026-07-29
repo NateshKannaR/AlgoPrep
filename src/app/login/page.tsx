@@ -38,7 +38,7 @@ const features = [
   {
     icon: Shield,
     title: "Interview-Focused Prep",
-    desc: "Curated by TUF — trusted by 1M+ engineers worldwide.",
+    desc: "Curated by AlgoPrep — trusted by 1M+ engineers worldwide.",
   },
 ];
 
@@ -148,9 +148,9 @@ function LoginPageInner() {
         <div>
           <Link href="/home" className="inline-flex items-center gap-3 group">
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand text-white font-bold text-sm shadow-lg shadow-brand/30 group-hover:shadow-brand/50 transition-shadow">
-              TUF
+              AP
             </div>
-            <span className="text-lg font-bold text-foreground">takeUforward</span>
+            <span className="text-lg font-bold text-foreground">AlgoPrep</span>
           </Link>
         </div>
 

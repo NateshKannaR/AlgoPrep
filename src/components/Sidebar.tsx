@@ -25,9 +25,9 @@ export default function Sidebar() {
       <div className="p-4 border-b border-border">
         <div className="flex items-center gap-2 mb-3">
           <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand text-white font-bold text-xs">
-            TUF
+            AP
           </div>
-          <span className="text-sm font-medium">takeUforward</span>
+          <span className="text-sm font-medium">AlgoPrep</span>
         </div>
         <p className="text-xs text-muted leading-relaxed">
           You&apos;re just a step away —{" "}

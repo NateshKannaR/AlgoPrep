@@ -20,6 +20,7 @@ import {
   RotateCcw,
   Save,
   Send,
+  Sparkles,
   StickyNote,
   Terminal,
   XCircle,
@@ -38,7 +39,7 @@ type LanguageId =
   | "go"
   | "rust";
 
-type WorkspaceTab = "code" | "tests" | "debug" | "notes";
+type WorkspaceTab = "code" | "tests" | "debug" | "notes" | "ai";
 type RunState = "idle" | "running" | "passed" | "failed" | "error";
 type JudgeMode = "function" | "stdin" | null;
 
@@ -237,6 +238,9 @@ export default function ProblemPageClient({ problem }: ProblemPageProps) {
   const [judgeError, setJudgeError] = useState("");
   const [customInput, setCustomInput] = useState(problem.examples[0]?.input || "");
   const [customExpected, setCustomExpected] = useState(problem.examples[0]?.output || "");
+  const [aiHint, setAiHint] = useState("");
+  const [isAiLoading, setIsAiLoading] = useState(false);
+  const [aiAnalysis, setAiAnalysis] = useState<{ timeComplexity?: string; spaceComplexity?: string; } | null>(null);
 
   const code = codeByLanguage[language];
   const solutionCode = useMemo(() => extractCode(problem.solution), [problem.solution]);
@@ -415,6 +419,30 @@ export default function ProblemPageClient({ problem }: ProblemPageProps) {
     }
   }
 
+  async function getAiHint() {
+    setIsAiLoading(true);
+    setAiHint("");
+    setAiAnalysis(null);
+    try {
+      const res = await fetch("/api/ai/hint", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ code, language, problemTitle: problem.title }),
+      });
+      const data = await res.json();
+      if (res.ok) {
+        setAiHint(data.hint);
+        setAiAnalysis(data.analysis);
+      } else {
+        setAiHint(data.error || "Failed to get AI hint.");
+      }
+    } catch {
+      setAiHint("Network error while reaching AI backend.");
+    } finally {
+      setIsAiLoading(false);
+    }
+  }
+
   return (
     <AppLayout>
       <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -578,6 +606,7 @@ export default function ProblemPageClient({ problem }: ProblemPageProps) {
                   { id: "tests", label: "Tests", icon: ListChecks },
                   { id: "debug", label: "Debug", icon: Bug },
                   { id: "notes", label: "Notes", icon: StickyNote },
+                  { id: "ai", label: "AI Tutor", icon: Sparkles },
                 ] as const
               ).map(({ id, label, icon: Icon }) => (
                 <button
@@ -832,6 +861,63 @@ export default function ProblemPageClient({ problem }: ProblemPageProps) {
                 placeholder="Write observations, edge cases, patterns, or a revision plan..."
                 className="min-h-[320px] w-full resize-y rounded-lg border border-border bg-accent/50 p-4 text-sm leading-6 text-foreground outline-none placeholder:text-muted focusable sm:min-h-[420px]"
               />
+            </div>
+          )}
+
+          {workspaceTab === "ai" && (
+            <div className="p-3 sm:p-4 soft-enter flex flex-col h-[500px]">
+              <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between border-b border-border pb-3">
+                <div>
+                  <h3 className="text-sm font-semibold text-foreground flex items-center gap-2">
+                    <Sparkles size={16} className="text-brand" /> AlgoPrep AI Tutor
+                  </h3>
+                  <p className="text-xs text-muted mt-1">Get personalized hints and complexity analysis.</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={getAiHint}
+                  disabled={isAiLoading}
+                  className="hover-lift inline-flex min-h-9 items-center justify-center gap-2 rounded-lg border border-brand bg-brand px-3 py-1 text-xs font-medium text-white transition-colors hover:bg-brand-hover disabled:opacity-60 focusable"
+                >
+                  {isAiLoading ? <Loader2 size={14} className="animate-spin" /> : <Sparkles size={14} />}
+                  Analyze My Code
+                </button>
+              </div>
+
+              <div className="flex-1 overflow-y-auto pr-2 scroll-fade space-y-4">
+                {!aiHint && !isAiLoading && (
+                  <div className="flex flex-col items-center justify-center h-full text-center p-6 text-muted">
+                    <Sparkles size={32} className="mb-3 opacity-50" />
+                    <p className="text-sm">Stuck on {problem.title}?</p>
+                    <p className="text-xs mt-1">Click &quot;Analyze My Code&quot; and our AI will look at your current approach and give you a conceptual hint.</p>
+                  </div>
+                )}
+                {isAiLoading && (
+                  <div className="flex flex-col items-center justify-center h-full text-center p-6 text-muted">
+                     <Loader2 size={24} className="animate-spin mb-3 text-brand" />
+                     <p className="text-sm animate-pulse">AI is reading your code...</p>
+                  </div>
+                )}
+                {aiHint && !isAiLoading && (
+                  <div className="soft-enter space-y-4">
+                    <div className="rounded-lg border border-brand/30 bg-brand/5 p-4">
+                      <p className="text-sm text-foreground leading-relaxed" dangerouslySetInnerHTML={{ __html: aiHint.replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>") }} />
+                    </div>
+                    {aiAnalysis && (
+                      <div className="grid grid-cols-2 gap-3">
+                        <div className="rounded-lg border border-border bg-accent/40 p-3 text-center">
+                          <p className="text-xs text-muted mb-1">Inferred Time</p>
+                          <p className="text-sm font-mono font-bold text-foreground">{aiAnalysis.timeComplexity || "N/A"}</p>
+                        </div>
+                        <div className="rounded-lg border border-border bg-accent/40 p-3 text-center">
+                          <p className="text-xs text-muted mb-1">Inferred Space</p>
+                          <p className="text-sm font-mono font-bold text-foreground">{aiAnalysis.spaceComplexity || "N/A"}</p>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
             </div>
           )}
         </section>

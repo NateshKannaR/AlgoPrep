@@ -14,7 +14,7 @@ export default function LoginBanner() {
     <div className="lg:hidden mb-6 p-4 rounded-xl border border-border bg-card">
       <div className="flex items-center gap-3">
         <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-brand text-white font-bold text-sm shrink-0">
-          TUF
+          AP
         </div>
         <div className="flex-1 min-w-0">
           <p className="text-sm text-muted">

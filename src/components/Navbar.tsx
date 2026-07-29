@@ -80,9 +80,9 @@ export default function Navbar() {
 
           <Link href="/home" className="focusable flex items-center gap-2 rounded-lg border border-transparent">
             <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand text-sm font-bold text-white shadow-lg shadow-brand/15">
-              TUF
+              AP
             </div>
-            <span className="hidden sm:block font-semibold text-foreground">takeUforward</span>
+            <span className="hidden sm:block font-semibold text-foreground">AlgoPrep</span>
           </Link>
 
           <nav className="hidden md:flex items-center gap-1 ml-4">
