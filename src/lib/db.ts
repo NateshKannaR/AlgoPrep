@@ -3,6 +3,8 @@ import { connectDB } from "./mongodb";
 import { Sheet } from "@/models/Sheet";
 import { Problem } from "@/models/Problem";
 import { Progress } from "@/models/Progress";
+import { sheets as staticSheets, sheetProblems } from "@/data/content";
+import { detailedByTitle, genericProblem, makeSlug } from "../../scripts/seed-data";
 import { getSession } from "./auth";
 
 function serializeExamples(
@@ -15,65 +17,131 @@ function serializeExamples(
   }));
 }
 
-export async function getAllSheets() {
-  await connectDB();
-  return Sheet.find().sort({ category: 1, title: 1 }).lean();
-}
-
-export async function getSheetWithProblems(slug: string) {
-  await connectDB();
-
-  const sheet = await Sheet.findOne({ slug }).lean();
+function getStaticSheetWithProblems(slug: string) {
+  const sheet = staticSheets.find((item) => item.slug === slug);
   if (!sheet) return null;
-
-  const problems = await Problem.find({ sheetSlug: slug }).sort({ order: 1 }).lean();
-
-  const session = await getSession();
-  let solvedSlugs: string[] = [];
-
-  if (session) {
-    const progress = await Progress.find({
-      userId: session.userId,
-      sheetSlug: slug,
-      solved: true,
-    }).lean();
-    solvedSlugs = progress.map((p) => p.problemSlug);
-  }
 
   return {
     sheet,
-    problems: problems.map((p) => ({
-      ...p,
-      _id: p._id.toString(),
-      solved: solvedSlugs.includes(p.slug),
+    problems: (sheetProblems[slug] ?? []).map((problem) => ({
+      _id: `static-${slug}-${problem.id}`,
+      slug: makeSlug(slug, problem.title),
+      sheetSlug: slug,
+      order: problem.id,
+      title: problem.title,
+      difficulty: problem.difficulty,
+      topic: problem.topic,
+      solved: false,
     })),
-    solvedCount: solvedSlugs.length,
+    solvedCount: 0,
   };
 }
 
-export async function getProblemBySlug(slug: string) {
-  await connectDB();
-  const problem = await Problem.findOne({ slug }).lean();
-  if (!problem) return null;
+function getStaticProblemBySlug(slug: string) {
+  for (const [sheetSlug, problems] of Object.entries(sheetProblems)) {
+    const problem = problems.find((item) => makeSlug(sheetSlug, item.title) === slug);
+    if (!problem) continue;
 
-  const session = await getSession();
-  let solved = false;
+    const detail =
+      detailedByTitle.get(problem.title.toLowerCase()) ||
+      genericProblem(problem.title, problem.difficulty, problem.topic);
 
-  if (session) {
-    const progress = await Progress.findOne({
-      userId: session.userId,
-      problemSlug: slug,
-      solved: true,
-    }).lean();
-    solved = !!progress;
+    return {
+      _id: `static-${slug}`,
+      slug,
+      sheetSlug,
+      order: problem.id,
+      title: problem.title,
+      difficulty: problem.difficulty,
+      topic: problem.topic,
+      statement: detail.statement,
+      examples: serializeExamples(detail.examples),
+      constraints: detail.constraints,
+      approach: detail.approach,
+      solution: detail.solution,
+      videoUrl: detail.videoUrl,
+      leetcodeUrl: detail.leetcodeUrl,
+      solved: false,
+    };
   }
 
-  return {
-    ...problem,
-    _id: problem._id.toString(),
-    examples: serializeExamples(problem.examples),
-    solved,
-  };
+  return null;
+}
+
+export async function getAllSheets() {
+  try {
+    await connectDB();
+    return Sheet.find().sort({ category: 1, title: 1 }).lean();
+  } catch (error) {
+    console.error("Falling back to static sheets:", error);
+    return staticSheets;
+  }
+}
+
+export async function getSheetWithProblems(slug: string) {
+  try {
+    await connectDB();
+
+    const sheet = await Sheet.findOne({ slug }).lean();
+    if (!sheet) return getStaticSheetWithProblems(slug);
+
+    const problems = await Problem.find({ sheetSlug: slug }).sort({ order: 1 }).lean();
+
+    const session = await getSession();
+    let solvedSlugs: string[] = [];
+
+    if (session) {
+      const progress = await Progress.find({
+        userId: session.userId,
+        sheetSlug: slug,
+        solved: true,
+      }).lean();
+      solvedSlugs = progress.map((p) => p.problemSlug);
+    }
+
+    return {
+      sheet,
+      problems: problems.map((p) => ({
+        ...p,
+        _id: p._id.toString(),
+        solved: solvedSlugs.includes(p.slug),
+      })),
+      solvedCount: solvedSlugs.length,
+    };
+  } catch (error) {
+    console.error("Falling back to static sheet data:", error);
+    return getStaticSheetWithProblems(slug);
+  }
+}
+
+export async function getProblemBySlug(slug: string) {
+  try {
+    await connectDB();
+    const problem = await Problem.findOne({ slug }).lean();
+    if (!problem) return getStaticProblemBySlug(slug);
+
+    const session = await getSession();
+    let solved = false;
+
+    if (session) {
+      const progress = await Progress.findOne({
+        userId: session.userId,
+        problemSlug: slug,
+        solved: true,
+      }).lean();
+      solved = !!progress;
+    }
+
+    return {
+      ...problem,
+      _id: problem._id.toString(),
+      examples: serializeExamples(problem.examples),
+      solved,
+    };
+  } catch (error) {
+    console.error("Falling back to static problem data:", error);
+    return getStaticProblemBySlug(slug);
+  }
 }
 
 export async function getUserProgress() {
