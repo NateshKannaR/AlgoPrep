@@ -14,9 +14,26 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "takeUforward - Best Coding Tutorials for Free",
+  metadataBase: new URL("https://algo-prep-4d66ziqtp-nateshkannars-projects.vercel.app"),
+  title: {
+    default: "AlgoPrep - Coding Interview Practice",
+    template: "%s | AlgoPrep",
+  },
   description:
-    "takeUforward is the best place to learn data structures, algorithms, most asked coding interview questions, real interview experiences free of cost.",
+    "Practice data structures, algorithms, coding interview sheets, notes, and progress tracking in one focused learning workspace.",
+  openGraph: {
+    title: "AlgoPrep - Coding Interview Practice",
+    description:
+      "Practice DSA sheets, solve problems, track progress, and prepare for coding interviews.",
+    type: "website",
+    siteName: "AlgoPrep",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "AlgoPrep - Coding Interview Practice",
+    description:
+      "Practice DSA sheets, solve problems, track progress, and prepare for coding interviews.",
+  },
 };
 
 export default function RootLayout({

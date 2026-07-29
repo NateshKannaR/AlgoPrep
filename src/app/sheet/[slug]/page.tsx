@@ -1,10 +1,32 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import AppLayout from "@/components/AppLayout";
 import DataUnavailable from "@/components/DataUnavailable";
 import SheetProblemList from "@/components/SheetProblemList";
 import { getSheetWithProblems } from "@/lib/db";
+import { sheets } from "@/data/content";
 import { ArrowLeft } from "lucide-react";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  const sheet = sheets.find((item) => item.slug === slug);
+  const title = sheet?.title ?? "Sheet";
+  const description = sheet?.description ?? "Practice coding interview problems.";
+
+  return {
+    title,
+    description,
+    openGraph: {
+      title,
+      description,
+    },
+  };
+}
 
 export default async function SheetPage({
   params,

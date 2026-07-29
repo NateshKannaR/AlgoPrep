@@ -1,7 +1,37 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getProblemBySlug } from "@/lib/db";
 import DataUnavailable from "@/components/DataUnavailable";
 import ProblemPageClient from "@/components/ProblemPageClient";
+import { sheetProblems } from "@/data/content";
+import { makeSlug } from "../../../../scripts/seed-data";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+
+  for (const [sheetSlug, problems] of Object.entries(sheetProblems)) {
+    const problem = problems.find((item) => makeSlug(sheetSlug, item.title) === slug);
+    if (problem) {
+      return {
+        title: problem.title,
+        description: `${problem.difficulty} ${problem.topic} coding problem with editor, notes, examples, and solution.`,
+        openGraph: {
+          title: problem.title,
+          description: `Practice ${problem.title} in the AlgoPrep coding workspace.`,
+        },
+      };
+    }
+  }
+
+  return {
+    title: "Problem",
+    description: "Practice a coding interview problem in the AlgoPrep workspace.",
+  };
+}
 
 export default async function ProblemPage({
   params,

@@ -6,7 +6,6 @@ import {
   Home,
   Sparkles,
   Code2,
-  Search,
   Menu,
   X,
   LogOut,

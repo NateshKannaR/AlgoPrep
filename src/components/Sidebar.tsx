@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import {
   BarChart3,
   Calendar,
@@ -17,6 +18,8 @@ const sidebarItems = [
 ];
 
 export default function Sidebar() {
+  const pathname = usePathname();
+
   return (
     <aside className="hidden lg:flex w-56 flex-col border-r border-border bg-sidebar fixed left-0 top-14 bottom-0 z-40">
       <div className="p-4 border-b border-border">
@@ -38,11 +41,17 @@ export default function Sidebar() {
       <nav className="flex-1 p-3 space-y-1">
         {sidebarItems.map((item) => {
           const Icon = item.icon;
+          const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
+
           return (
             <Link
               key={item.href}
               href={item.href}
-              className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-muted hover:text-foreground hover:bg-accent transition-colors"
+              className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-colors ${
+                active
+                  ? "bg-brand/10 text-brand"
+                  : "text-muted hover:text-foreground hover:bg-accent"
+              }`}
             >
               <Icon size={18} className="shrink-0" />
               <span>{item.label}</span>

@@ -15,26 +15,29 @@ interface ProgressData {
 export default function ProgressPage() {
   const { user, loading: authLoading } = useAuth();
   const [progress, setProgress] = useState<ProgressData | null>(null);
-  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    if (authLoading) return;
+    if (!user) return;
 
-    if (!user) {
-      setLoading(false);
-      return;
-    }
+    let active = true;
 
     fetch("/api/progress")
       .then((r) => r.json())
       .then((data) => {
+        if (!active) return;
         setProgress(data);
-        setLoading(false);
       })
-      .catch(() => setLoading(false));
-  }, [user, authLoading]);
+      .catch(() => {
+        if (!active) return;
+        setProgress({ solvedCount: 0, totalProblems: 0, bySheet: {} });
+      });
 
-  if (authLoading || loading) {
+    return () => {
+      active = false;
+    };
+  }, [user]);
+
+  if (authLoading || (user && !progress)) {
     return (
       <AppLayout>
         <div className="flex items-center justify-center py-20">
@@ -62,9 +65,10 @@ export default function ProgressPage() {
     );
   }
 
-  const pct = progress
-    ? Math.round((progress.solvedCount / progress.totalProblems) * 100)
-    : 0;
+  const pct =
+    progress && progress.totalProblems > 0
+      ? Math.round((progress.solvedCount / progress.totalProblems) * 100)
+      : 0;
 
   return (
     <AppLayout>
