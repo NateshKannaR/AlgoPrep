@@ -299,6 +299,160 @@ def setZeroes(matrix):
     videoUrl: "https://www.youtube.com/embed/M65xBewcqcI",
     leetcodeUrl: "https://leetcode.com/problems/set-matrix-zeroes/",
   },
+  {
+    title: "Valid Parentheses",
+    difficulty: "Easy",
+    topic: "Stack",
+    statement: `Given a string \`s\` containing only brackets \`()[]{}\`, determine if the input string is valid. Open brackets must be closed by the same type and in the correct order.`,
+    examples: [
+      { input: "s = \"()[]{}\"", output: "true" },
+      { input: "s = \"(]\"", output: "false" },
+    ],
+    constraints: ["1 <= s.length <= 10^4", "s consists only of parentheses characters."],
+    approach: `Use a stack. Push opening brackets. For every closing bracket, the top of the stack must be its matching opening bracket.`,
+    solution: `\`\`\`python
+def validParentheses(s):
+    pairs = {')': '(', ']': '[', '}': '{'}
+    stack = []
+    for ch in s:
+        if ch in pairs.values():
+            stack.append(ch)
+        elif not stack or stack.pop() != pairs[ch]:
+            return False
+    return not stack
+\`\`\`
+
+**Time:** O(n) | **Space:** O(n)`,
+    leetcodeUrl: "https://leetcode.com/problems/valid-parentheses/",
+  },
+  {
+    title: "Binary Search",
+    difficulty: "Easy",
+    topic: "Binary Search",
+    statement: `Given a sorted array of integers \`nums\` and an integer \`target\`, return the index of \`target\`. If it does not exist, return \`-1\`.`,
+    examples: [
+      { input: "nums = [-1,0,3,5,9,12], target = 9", output: "4" },
+      { input: "nums = [-1,0,3,5,9,12], target = 2", output: "-1" },
+    ],
+    constraints: ["1 <= nums.length <= 10^4", "-10^4 <= nums[i], target <= 10^4", "nums is sorted in ascending order."],
+    approach: `Maintain two pointers, low and high. Repeatedly inspect the middle index and discard the half that cannot contain the target.`,
+    solution: `\`\`\`python
+def binarySearch(nums, target):
+    left, right = 0, len(nums) - 1
+    while left <= right:
+        mid = (left + right) // 2
+        if nums[mid] == target:
+            return mid
+        if nums[mid] < target:
+            left = mid + 1
+        else:
+            right = mid - 1
+    return -1
+\`\`\`
+
+**Time:** O(log n) | **Space:** O(1)`,
+    leetcodeUrl: "https://leetcode.com/problems/binary-search/",
+  },
+  {
+    title: "Climbing Stairs",
+    difficulty: "Easy",
+    topic: "Dynamic Programming",
+    statement: `You are climbing a staircase with \`n\` steps. Each time you can climb either 1 or 2 steps. Return the number of distinct ways to reach the top.`,
+    examples: [
+      { input: "n = 2", output: "2" },
+      { input: "n = 3", output: "3" },
+    ],
+    constraints: ["1 <= n <= 45"],
+    approach: `This is Fibonacci-style DP. Ways to reach step i equals ways to reach i-1 plus ways to reach i-2.`,
+    solution: `\`\`\`python
+def climbingStairs(n):
+    a, b = 1, 1
+    for _ in range(n):
+        a, b = b, a + b
+    return a
+\`\`\`
+
+**Time:** O(n) | **Space:** O(1)`,
+    leetcodeUrl: "https://leetcode.com/problems/climbing-stairs/",
+  },
+  {
+    title: "Group Anagrams",
+    difficulty: "Medium",
+    topic: "Hash Table",
+    statement: `Given an array of strings \`strs\`, group the anagrams together. You may return the answer in any order.`,
+    examples: [
+      { input: "strs = [\"eat\",\"tea\",\"tan\",\"ate\",\"nat\",\"bat\"]", output: "[[\"eat\",\"tea\",\"ate\"],[\"tan\",\"nat\"],[\"bat\"]]" },
+      { input: "strs = [\"\"]", output: "[[\"\"]]" },
+    ],
+    constraints: ["1 <= strs.length <= 10^4", "0 <= strs[i].length <= 100"],
+    approach: `Use the sorted characters of each word as a hash key, and collect words with the same key.`,
+    solution: `\`\`\`python
+def groupAnagrams(strs):
+    groups = {}
+    for word in strs:
+        key = ''.join(sorted(word))
+        groups.setdefault(key, []).append(word)
+    return list(groups.values())
+\`\`\`
+
+**Time:** O(n*k log k) | **Space:** O(n*k)`,
+    leetcodeUrl: "https://leetcode.com/problems/group-anagrams/",
+  },
+  {
+    title: "Coin Change",
+    difficulty: "Medium",
+    topic: "Dynamic Programming",
+    statement: `Given coins of different denominations and an amount, return the fewest number of coins needed to make up that amount. Return \`-1\` if impossible.`,
+    examples: [
+      { input: "coins = [1,2,5], amount = 11", output: "3" },
+      { input: "coins = [2], amount = 3", output: "-1" },
+    ],
+    constraints: ["1 <= coins.length <= 12", "0 <= amount <= 10^4"],
+    approach: `Let dp[x] be the minimum coins needed for amount x. Try each coin for every amount and keep the minimum.`,
+    solution: `\`\`\`python
+def coinChange(coins, amount):
+    dp = [amount + 1] * (amount + 1)
+    dp[0] = 0
+    for total in range(1, amount + 1):
+        for coin in coins:
+            if coin <= total:
+                dp[total] = min(dp[total], dp[total - coin] + 1)
+    return dp[amount] if dp[amount] <= amount else -1
+\`\`\`
+
+**Time:** O(amount * coins) | **Space:** O(amount)`,
+    leetcodeUrl: "https://leetcode.com/problems/coin-change/",
+  },
+  {
+    title: "Number of Islands",
+    difficulty: "Medium",
+    topic: "Graph",
+    statement: `Given a 2D grid of \`"1"\`s and \`"0"\`s, count the number of islands. An island is connected horizontally or vertically.`,
+    examples: [
+      { input: "grid = [[\"1\",\"1\",\"0\"],[\"1\",\"0\",\"0\"],[\"0\",\"0\",\"1\"]]", output: "2" },
+    ],
+    constraints: ["1 <= m, n <= 300"],
+    approach: `Traverse the grid. When land is found, run DFS/BFS to mark the whole island visited and increment the count.`,
+    solution: `\`\`\`python
+def numberOfIslands(grid):
+    rows, cols = len(grid), len(grid[0])
+    def dfs(r, c):
+        if r < 0 or c < 0 or r == rows or c == cols or grid[r][c] != "1":
+            return
+        grid[r][c] = "0"
+        dfs(r + 1, c); dfs(r - 1, c); dfs(r, c + 1); dfs(r, c - 1)
+    count = 0
+    for r in range(rows):
+        for c in range(cols):
+            if grid[r][c] == "1":
+                count += 1
+                dfs(r, c)
+    return count
+\`\`\`
+
+**Time:** O(m*n) | **Space:** O(m*n) recursion stack`,
+    leetcodeUrl: "https://leetcode.com/problems/number-of-islands/",
+  },
 ];
 
 export function genericProblem(

@@ -39,7 +39,8 @@ type LanguageId =
   | "rust";
 
 type WorkspaceTab = "code" | "tests" | "debug" | "notes";
-type RunState = "idle" | "running" | "passed" | "failed" | "unsupported";
+type RunState = "idle" | "running" | "passed" | "failed" | "error";
+type JudgeMode = "function" | "stdin" | null;
 
 interface TestCase {
   id: string;
@@ -93,6 +94,10 @@ const languages: { id: LanguageId; label: string }[] = [
   { id: "rust", label: "Rust" },
 ];
 
+function usesFunctionMode(language: LanguageId) {
+  return language === "javascript" || language === "typescript" || language === "python";
+}
+
 function camelCaseTitle(title: string) {
   const words = title
     .replace(/[^a-zA-Z0-9 ]/g, " ")
@@ -126,20 +131,18 @@ function starterCode(title: string, language: LanguageId, sampleInput?: string) 
   const params = getInputParamNames(sampleInput);
   const plainParams = params.join(", ");
   const typedParams = params.map((param) => `${param}: unknown`).join(", ");
-  const objectParams = params.map((param) => `Object ${param}`).join(", ");
   const anyParams = params.map((param) => `${param} any`).join(", ");
-  const autoParams = params.map((param) => `auto ${param}`).join(", ");
 
   const templates: Record<LanguageId, string> = {
     javascript: `function ${fn}(${plainParams}) {\n  // Write your solution here\n  return null;\n}`,
     typescript: `function ${fn}(${typedParams}): unknown {\n  // Write your solution here\n  return null;\n}`,
     python: `def ${fn}(${plainParams}):\n    # Write your solution here\n    return None`,
-    java: `class Solution {\n    public Object ${fn}(${objectParams}) {\n        // Write your solution here\n        return null;\n    }\n}`,
-    cpp: `#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    auto ${fn}(${autoParams}) {\n        // Write your solution here\n        return nullptr;\n    }\n};`,
-    c: `#include <stdio.h>\n\nvoid ${fn}(void) {\n    // Write your solution here\n}\n\nint main(void) {\n    ${fn}();\n    return 0;\n}`,
-    csharp: `public class Solution {\n    public object ${fn}(${params.map((param) => `object ${param}`).join(", ")}) {\n        // Write your solution here\n        return null;\n    }\n}`,
-    go: `package main\n\nimport "fmt"\n\nfunc ${fn}(${anyParams}) any {\n    // Write your solution here\n    return nil\n}\n\nfunc main() {\n    fmt.Println(${fn}())\n}`,
-    rust: `fn ${fn}(input: &str) -> String {\n    // Write your solution here\n    input.to_string()\n}\n\nfn main() {\n    println!("{}", ${fn}(""));\n}`,
+    java: `import java.io.*;\n\nclass Main {\n    public static void main(String[] args) throws Exception {\n        String input = new String(System.in.readAllBytes()).trim();\n        // stdin is a JSON array of arguments, for example: [[2,7,11,15],9]\n        // Parse input, solve the problem, and print only the final answer.\n        System.out.println(input);\n    }\n}`,
+    cpp: `#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    string input((istreambuf_iterator<char>(cin)), istreambuf_iterator<char>());\n    // stdin is a JSON array of arguments, for example: [[2,7,11,15],9]\n    // Parse input, solve the problem, and print only the final answer.\n    cout << input << "\\n";\n    return 0;\n}`,
+    c: `#include <stdio.h>\n\nint main(void) {\n    // stdin is a JSON array of arguments, for example: [[2,7,11,15],9]\n    // Parse input, solve the problem, and print only the final answer.\n    char buffer[4096];\n    while (fgets(buffer, sizeof(buffer), stdin)) {\n        printf("%s", buffer);\n    }\n    return 0;\n}`,
+    csharp: `using System;\n\npublic class Program {\n    public static void Main() {\n        string input = Console.In.ReadToEnd().Trim();\n        // stdin is a JSON array of arguments, for example: [[2,7,11,15],9]\n        // Parse input, solve the problem, and print only the final answer.\n        Console.WriteLine(input);\n    }\n}`,
+    go: `package main\n\nimport (\n    "fmt"\n    "io"\n    "os"\n)\n\nfunc ${fn}(${anyParams}) any {\n    // Write your solution here\n    return nil\n}\n\nfunc main() {\n    input, _ := io.ReadAll(os.Stdin)\n    // stdin is a JSON array of arguments, for example: [[2,7,11,15],9]\n    // Parse input, solve the problem, and print only the final answer.\n    fmt.Println(string(input))\n}`,
+    rust: `use std::io::{self, Read};\n\nfn main() {\n    let mut input = String::new();\n    io::stdin().read_to_string(&mut input).unwrap();\n    // stdin is a JSON array of arguments, for example: [[2,7,11,15],9]\n    // Parse input, solve the problem, and print only the final answer.\n    println!("{}", input.trim());\n}`,
   };
 
   return templates[language];
@@ -214,128 +217,6 @@ function splitTopLevel(input: string) {
   return parts;
 }
 
-function parseValue(rawValue: string): unknown {
-  const value = rawValue.trim();
-  const jsonish = value
-    .replace(/\bTrue\b/g, "true")
-    .replace(/\bFalse\b/g, "false")
-    .replace(/\bNone\b/g, "null")
-    .replace(/\bnil\b/g, "null")
-    .replace(/'/g, `"`);
-
-  try {
-    return JSON.parse(jsonish);
-  } catch {
-    const numeric = Number(value);
-    if (!Number.isNaN(numeric) && value !== "") return numeric;
-    if (value === "true") return true;
-    if (value === "false") return false;
-    return value;
-  }
-}
-
-function parseInputArgs(input: string) {
-  return splitTopLevel(input).map((part) => {
-    const equalsIndex = part.indexOf("=");
-    return parseValue(equalsIndex >= 0 ? part.slice(equalsIndex + 1) : part);
-  });
-}
-
-function sameOutput(actual: string, expected: string) {
-  const actualTrimmed = actual.trim();
-  const expectedTrimmed = expected.trim();
-
-  try {
-    return JSON.stringify(JSON.parse(actualTrimmed)) === JSON.stringify(parseValue(expectedTrimmed));
-  } catch {
-    return actualTrimmed === expectedTrimmed;
-  }
-}
-
-function runJavaScriptCase(source: string, functionName: string, testCase: TestCase) {
-  return new Promise<TestResult>((resolve) => {
-    const startedAt = performance.now();
-    const workerSource = `
-      self.onmessage = (event) => {
-        const { source, functionName, args } = event.data;
-        const logs = [];
-        const format = (value) => {
-          if (typeof value === "undefined") return "undefined";
-          if (typeof value === "string") return value;
-          try { return JSON.stringify(value); } catch { return String(value); }
-        };
-        const sandboxConsole = {
-          log: (...values) => logs.push(values.map(format).join(" ")),
-          error: (...values) => logs.push(values.map(format).join(" ")),
-          warn: (...values) => logs.push(values.map(format).join(" "))
-        };
-
-        try {
-          const runner = new Function("console", "args", source + "\\n; return globalThis[__name] ? globalThis[__name](...args) : eval(__name)(...args);".replaceAll("__name", JSON.stringify(functionName)));
-          const value = runner(sandboxConsole, args);
-          self.postMessage({ value: format(value), logs });
-        } catch (error) {
-          self.postMessage({ error: error instanceof Error ? error.message : String(error), logs });
-        }
-      };
-    `;
-    const worker = new Worker(URL.createObjectURL(new Blob([workerSource], { type: "text/javascript" })));
-    const timeout = window.setTimeout(() => {
-      worker.terminate();
-      resolve({
-        ...testCase,
-        status: "error",
-        logs: [],
-        error: "Execution timed out after 2 seconds.",
-        runtimeMs: Math.round(performance.now() - startedAt),
-      });
-    }, 2000);
-
-    worker.onmessage = (event: MessageEvent<{ value?: string; logs?: string[]; error?: string }>) => {
-      window.clearTimeout(timeout);
-      worker.terminate();
-
-      if (event.data.error) {
-        resolve({
-          ...testCase,
-          status: "error",
-          logs: event.data.logs || [],
-          error: event.data.error,
-          runtimeMs: Math.round(performance.now() - startedAt),
-        });
-        return;
-      }
-
-      const actual = event.data.value ?? "undefined";
-      resolve({
-        ...testCase,
-        status: sameOutput(actual, testCase.expected) ? "passed" : "failed",
-        actual,
-        logs: event.data.logs || [],
-        runtimeMs: Math.round(performance.now() - startedAt),
-      });
-    };
-
-    worker.onerror = (event) => {
-      window.clearTimeout(timeout);
-      worker.terminate();
-      resolve({
-        ...testCase,
-        status: "error",
-        logs: [],
-        error: event.message,
-        runtimeMs: Math.round(performance.now() - startedAt),
-      });
-    };
-
-    worker.postMessage({
-      source,
-      functionName,
-      args: parseInputArgs(testCase.input),
-    });
-  });
-}
-
 export default function ProblemPageClient({ problem }: ProblemPageProps) {
   const { user } = useAuth();
   const [solved, setSolved] = useState(problem.solved);
@@ -352,6 +233,8 @@ export default function ProblemPageClient({ problem }: ProblemPageProps) {
   const [toggling, setToggling] = useState(false);
   const [runState, setRunState] = useState<RunState>("idle");
   const [testResults, setTestResults] = useState<TestResult[]>([]);
+  const [judgeMode, setJudgeMode] = useState<JudgeMode>(null);
+  const [judgeError, setJudgeError] = useState("");
   const [customInput, setCustomInput] = useState(problem.examples[0]?.input || "");
   const [customExpected, setCustomExpected] = useState(problem.examples[0]?.output || "");
 
@@ -439,6 +322,7 @@ export default function ProblemPageClient({ problem }: ProblemPageProps) {
   function updateCode(value: string) {
     setCodeByLanguage((current) => ({ ...current, [language]: value }));
     setRunState("idle");
+    setJudgeError("");
   }
 
   function resetCode() {
@@ -448,11 +332,13 @@ export default function ProblemPageClient({ problem }: ProblemPageProps) {
     }));
     setRunState("idle");
     setTestResults([]);
+    setJudgeError("");
   }
 
   async function runTests(tests: TestCase[], nextTab: WorkspaceTab = "tests") {
     setWorkspaceTab("tests");
     setRunState("running");
+    setJudgeError("");
     setTestResults(
       tests.map((test) => ({
         ...test,
@@ -461,20 +347,49 @@ export default function ProblemPageClient({ problem }: ProblemPageProps) {
       }))
     );
 
-    if (language !== "javascript") {
-      setRunState("unsupported");
+    try {
+      const res = await fetch("/api/judge/run", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          language,
+          code,
+          functionName,
+          tests,
+        }),
+      });
+
+      const payload = (await res.json()) as {
+        results?: TestResult[];
+        supportedMode?: JudgeMode;
+        error?: string;
+      };
+
+      if (!res.ok || !payload.results) {
+        throw new Error(payload.error || "Judge request failed");
+      }
+
+      setJudgeMode(payload.supportedMode || null);
+      setTestResults(payload.results);
+      setRunState(payload.results.every((result) => result.status === "passed") ? "passed" : "failed");
       setWorkspaceTab(nextTab);
-      return [];
+      return payload.results;
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "Judge service is unavailable";
+      const failedResults: TestResult[] = tests.map((test) => ({
+        ...test,
+        status: "error",
+        actual: "",
+        logs: [],
+        error: message,
+      }));
+
+      setJudgeError(message);
+      setTestResults(failedResults);
+      setRunState("error");
+      setWorkspaceTab(nextTab);
+      return failedResults;
     }
-
-    const results = await Promise.all(
-      tests.map((testCase) => runJavaScriptCase(code, functionName, testCase))
-    );
-
-    setTestResults(results);
-    setRunState(results.every((result) => result.status === "passed") ? "passed" : "failed");
-    setWorkspaceTab(nextTab);
-    return results;
   }
 
   function runSamples() {
@@ -687,6 +602,8 @@ export default function ProblemPageClient({ problem }: ProblemPageProps) {
                 setLanguage(event.target.value as LanguageId);
                 setRunState("idle");
                 setTestResults([]);
+                setJudgeError("");
+                setJudgeMode(null);
               }}
               className="h-9 rounded-lg border border-border bg-card px-3 text-sm outline-none focus:border-brand/50"
             >
@@ -705,7 +622,9 @@ export default function ProblemPageClient({ problem }: ProblemPageProps) {
                   <FileText size={14} />
                   main.{language === "cpp" ? "cpp" : language === "csharp" ? "cs" : language === "javascript" ? "js" : language === "typescript" ? "ts" : language}
                   <span className="hidden sm:inline text-muted/70">•</span>
-                  <span className="hidden sm:inline text-muted/70">Expected function: {functionName}</span>
+                  <span className="hidden sm:inline text-muted/70">
+                    {usesFunctionMode(language) ? `Expected function: ${functionName}` : "stdin: JSON args"}
+                  </span>
                 </div>
                 <div className="flex gap-2">
                   <button
@@ -763,7 +682,7 @@ export default function ProblemPageClient({ problem }: ProblemPageProps) {
                     {runState === "running" && "Running"}
                     {runState === "passed" && "Accepted"}
                     {runState === "failed" && "Wrong Answer"}
-                    {runState === "unsupported" && "Judge unavailable"}
+                    {runState === "error" && "Judge Error"}
                   </p>
                 </div>
                 <div className="rounded-lg border border-border bg-accent/50 p-4">
@@ -776,9 +695,16 @@ export default function ProblemPageClient({ problem }: ProblemPageProps) {
                 </div>
               </div>
 
-              {runState === "unsupported" && (
-                <div className="rounded-lg border border-yellow-500/30 bg-yellow-500/10 p-4 text-sm text-yellow-200">
-                  In-browser execution is currently enabled for JavaScript. The editor supports other languages, but they need a backend judge service to compile and run safely.
+              {(judgeMode || judgeError) && (
+                <div className={`rounded-lg border p-4 text-sm ${
+                  judgeError
+                    ? "border-red-500/30 bg-red-500/10 text-red-200"
+                    : "border-brand/30 bg-brand/10 text-brand"
+                }`}>
+                  {judgeError ||
+                    (judgeMode === "function"
+                      ? "Remote judge is running this like a LeetCode function against the sample cases."
+                      : "Remote judge is running this language in stdin mode. Read JSON args from stdin and print the final answer.")}
                 </div>
               )}
 

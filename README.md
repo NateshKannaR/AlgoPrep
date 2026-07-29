@@ -18,6 +18,8 @@ Create `.env.local`:
 MONGODB_URI="mongodb+srv://..."
 JWT_SECRET="use-a-long-random-secret"
 NEXT_PUBLIC_SITE_URL="http://localhost:3000"
+PISTON_API_URL="https://emkc.org/api/v2/piston/execute"
+PISTON_API_KEY=""
 ```
 
 Seed the database when needed:
@@ -58,5 +60,10 @@ is used for canonical metadata and should match the deployed app URL.
 
 The app uses system font stacks so production builds do not depend on fetching
 remote fonts during the build step.
+
+The coding IDE runs submissions through `/api/judge/run`. Set `PISTON_API_URL`
+to a hosted or self-hosted Piston-compatible execute endpoint. If your provider
+requires auth, set `PISTON_API_KEY`.
+# AlgoPrep
 # AlgoPrep
 # AlgoPrep
