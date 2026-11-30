@@ -6,7 +6,7 @@ and progress tracking.
 
 ## Getting Started
 
-Use Node.js 20.19 or newer, then install the locked dependencies:
+Use Node.js 22 or newer, then install the locked dependencies:
 
 ```bash
 npm ci
