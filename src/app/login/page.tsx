@@ -60,7 +60,7 @@ function validate(field: string, value: string, isSignUp: boolean) {
 
 function LoginPageInner() {
   const searchParams = useSearchParams();
-  const [isSignUp, setIsSignUp] = useState(searchParams.get("tab") === "signup");
+  const isSignUp = searchParams.get("tab") === "signup";
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -84,13 +84,15 @@ function LoginPageInner() {
     if (user) router.replace("/home");
   }, [user, router]);
 
-  // Sync tab from URL param
-  useEffect(() => {
-    setIsSignUp(searchParams.get("tab") === "signup");
-  }, [searchParams]);
-
   function switchTab(signup: boolean) {
-    setIsSignUp(signup);
+    const params = new URLSearchParams(searchParams.toString());
+    if (signup) {
+      params.set("tab", "signup");
+    } else {
+      params.delete("tab");
+    }
+    const query = params.toString();
+    router.replace(query ? `/login?${query}` : "/login", { scroll: false });
     setError("");
     setSuccess(false);
     setTouched({ name: false, email: false, password: false });
@@ -186,7 +188,7 @@ function LoginPageInner() {
 
         {/* Bottom quote */}
         <p className="text-xs text-muted/60 italic">
-          "AlgoPrep changed how I prepare. The structure is unmatched." — SDE @ Google
+          &quot;AlgoPrep changed how I prepare. The structure is unmatched.&quot; — SDE @ Google
         </p>
       </div>
 
