@@ -6,10 +6,10 @@ and progress tracking.
 
 ## Getting Started
 
-Install dependencies:
+Use Node.js 22 or newer, then install the locked dependencies:
 
 ```bash
-npm install
+npm ci
 ```
 
 Create `.env.local`:
@@ -65,11 +65,3 @@ The coding IDE runs submissions through `/api/judge/run`. JavaScript and
 TypeScript function-mode samples can run locally. Set `PISTON_API_URL` to a
 hosted or self-hosted Piston-compatible execute endpoint for other languages. If
 your provider requires auth, set `PISTON_API_KEY`.
-# AlgoPrep
-# AlgoPrep
-# AlgoPrep
-# AlgoPrep
-# AlgoPrep
-# AlgoPrep
-# AlgoPrep
-# AlgoPrep
